@@ -25,7 +25,7 @@ Las empresas de turismo y transporte de pasajeros enfrentan retrasos, mala comun
 
 La aplicación está construida bajo un enfoque **MVVM (Model - View - ViewModel)** con **Jetpack Compose** y estrategia **Offline-First**:
 
-- **Capa de Presentación (UI):** Jetpack Compose + Material Design 3 (`LoginScreen`, `ServiciosScreen`, `DetalleScreen`, `DisponibilidadScreen`, `PerfilScreen`), con soporte bilingüe (`ES` / `EN`) y diseño adaptable al teclado.
+- **Capa de Presentación (UI):** Jetpack Compose + Material Design 3 (`LoginScreen`, `ServiciosScreen`, `DetalleScreen`, `DisponibilidadScreen`, `PerfilScreen`), con soporte bilingüe de la interfaz (`ES` / `EN`) y diseño adaptable al teclado.
 - **Capa de Estado y Lógica (ViewModels):** `ServiciosViewModel` y `DetalleViewModel` gestionan los estados reactivos (`StateFlow`), validación de geocerca GPS mediante fórmula de Haversine (radio de 150 m) y ventana de anticipación operativa (15 minutos).
 - **Capa de Persistencia Local (Offline-First):**
   - **Room Database:** Almacena registros de Check-in/Check-out, confirmaciones e incidencias con `idempotencyKey` único para evitar duplicados.
@@ -53,20 +53,74 @@ La aplicación está construida bajo un enfoque **MVVM (Model - View - ViewModel
 - **API Southbound Travel (`https://ws.southbound.travel/`):**
   - Consumo del catálogo de transfers, servicios guiados y excursiones (`TRANSFER`, `GUIDED_SERVICE`, `EXCURSION`), itinerarios de origen/destino y pasajeros (`pax`).
 - **API Meteorológica (`OpenWeatherMap`):**
-  - `GET /data/2.5/weather` — Consulta de condiciones climáticas en tiempo real según coordenadas de ruta.
+  - `GET /data/2.5/weather` — Consulta de condiciones climáticas en tiempo real según coordenadas o destino de ruta.
 
 ---
 
 ## Roles y Funcionalidades Clave
 
-1. **Driver (Conductor):** Realiza check-in/check-out de pasajeros en transfers, consulta horarios, navega hacia el punto de pickup y coordina traslados.
-2. **Guía de Turismo:** Accede al detalle de excursiones, listas de pasajeros (`pax`), rutas e información meteorológica.
-3. **Coordinador:** Supervisa asignaciones, confirma o reasigna servicios rechazados y gestiona la disponibilidad de flota.
+1. **Driver (Conductor):**
+   - Consulta su agenda diaria y futura de traslados (`TRANSFER`) y excursiones.
+   - Acepta o rechaza servicios asignados (ingresando motivo de rechazo para reasignación).
+   - Visualiza el vehículo asignado (patente, tipo e ID), origen, destino, agencia/grupo (`pax`) y código de reserva (`REF`).
+   - Ejecuta **Check-in GPS** y **Check-out GPS** con validación de geocerca de 150 m y registro de observaciones en bitácora.
+   - Abre rutas directamente en Google Maps / Waze desde la app.
+2. **Guía de Turismo:**
+   - Visualiza ficha enriquecida de excursiones y tours con fotografía referencial del destino, punto de encuentro (`Meeting Point`) y conductor asignado (`DRIVER ASSIGNED`).
+   - Gestiona el **Checklist interactivo de pasajeros (`PAX CHECKLIST`)** marcando asistencia individual (`presentes / total`) antes de finalizar el tour.
+   - Realiza Check-in grupal y cierre de tour con reporte automático de asistencia en las observaciones.
+3. **Coordinador:**
+   - Supervisa en tiempo real la operación completa (estado *Waiting Field Check-in*, *Active* y *Finished*).
+   - Visualiza el personal asignado (`STAFF`: Driver y Guía con sus respectivos IDs), cliente y bitácora de horarios (`LOG`) en modo solo lectura.
+   - Gestiona y supervisa la disponibilidad operativa y conflictos de agenda.
+
+---
+
+## Catálogo Completo de Funcionalidades de la Aplicación
+
+### 1. Autenticación y Multi-Rol (`LoginScreen`)
+- Inicio de sesión con validación de credenciales y selector rápido de rol operativo (**Driver**, **Guía**, **Coordinador**).
+- Conmutador instantáneo de idioma de interfaz (**Español `ES`** / **Inglés `EN`**).
+- Precarga silenciosa (*warm-up*) del servidor backend en Render desde el inicio para reducir tiempos de espera.
+- Diseño responsivo con desplazamiento automático ante la apertura del teclado virtual.
+
+### 2. Gestión y Filtrado de Agenda (`ServiciosScreen`)
+- Listado dinámico de servicios sincronizados desde la API de Southbound Travel y el backend propio.
+- Filtros combinables por fecha (**Hoy**, **Calendario / Todas las fechas**), tipo de servicio (**Todos**, **Transfer**, **Excursión**) y estado operativo (**Pendiente**, **Confirmado**, **En curso**, **Finalizado**, **Rechazado**).
+- Tarjetas diferenciadas visualmente según tipo de servicio (ruta *Origen → Destino* para traslados y punto de encuentro con imagen para excursiones).
+- Flujo de **Confirmación o Rechazo de servicio** con diálogo de motivo obligatorio al rechazar.
+- Indicador visual permanente (**Banner Offline**) cuando el dispositivo trabaja sin conexión utilizando `OfflineLinceCache`.
+
+### 3. Operación en Terreno y Trazabilidad GPS (`DetalleScreen`)
+- **Validación de Geocerca (Geofence 150 m):** Cálculo en tiempo real de distancia mediante fórmula de Haversine entre la ubicación GPS actual del dispositivo y el punto de recogida, indicando estado *En zona* o *Fuera de radio* y botón de actualización manual de GPS.
+- **Ciclo de Vida Operativo (`CONFIRMED` → `ACTIVE` → `FINISHED`):**
+  - Registro de **Check-in GPS** con captura de coordenadas, precisión en metros y hora exacta.
+  - Registro de **Check-out GPS** con campo de notas/observaciones en ruta y cierre del servicio.
+  - Bitácora (`LOG`) visible durante y después del servicio con marcas de tiempo de Check-in, Check-out y observaciones.
+- **Adaptación Inteligente según Tipo de Servicio:**
+  - En **Transfers** y **Tours sin guía**, muestra el vehículo asignado (`VEHICLE ASSIGNED` con patente, tipo e ID) sin mostrar campos vacíos de guía.
+  - En **Excursiones guiadas**, muestra el guía asignado, imagen del destino turístico y checklist de control de pasajeros (`PAX CHECKLIST`).
+- **Clima en Ruta:** Consulta automática de temperatura y condición meteorológica del destino o ciudad de operación mediante OpenWeatherMap.
+- **Navegación Externa:** Botón de acceso directo a **Waze / Google Maps** con geocodificación del destino o punto turístico.
+
+### 4. Control de Disponibilidad y Bloqueos (`DisponibilidadScreen`)
+- Calendario interactivo para que conductores y guías bloqueen días o rangos horarios no disponibles.
+- Validación de reglas de negocio (anticipación mínima para solicitar bloqueos) y detección automática de conflictos con servicios ya asignados.
+- Sincronización de bloqueos con el backend (`POST /api/disponibilidad/bloqueos`) y respaldo local.
+
+### 5. Notificaciones y Perfil Operativo (`NotificacionesScreen` & `PerfilScreen`)
+- Centro de alertas operativas sobre asignaciones, cambios de estado y sincronizaciones pendientes.
+- Pantalla de perfil con identificación del usuario, rol activo, métricas/estado de sincronización offline y cierre de sesión seguro.
+
+### 6. Arquitectura Offline-First y Sincronización Automática
+- **Persistencia en Room Database:** Todas las acciones críticas (confirmaciones, check-in, check-out, observaciones y bloqueos) se guardan primero localmente en SQLite/Room.
+- **Idempotencia:** Cada operación genera una clave única (`idempotencyKey`) que impide registros duplicados ante reintentos de red.
+- **Cola de Sincronización con WorkManager (`SyncOperacionesWorker`):** Detecta automáticamente el retorno de conectividad a Internet y envía en segundo plano todas las operaciones pendientes al backend sin intervención del usuario.
 
 ### Recursos Nativos Integrados
-- **GPS / Ubicación en tiempo real:** Cálculo de distancia al punto de pickup para validación de geocerca (150 m).
-- **Llamadas telefónicas:** Activación directa del marcador telefónico (`Intent.ACTION_DIAL`) para contactar al pasajero o Despacho central.
-- **Navegación GPS Externa:** Apertura directa de Google Maps / Waze (`Intent.ACTION_VIEW` con esquema `geo:`) hacia origen o destino.
+- **GPS / Ubicación en tiempo real (`FusedLocationProviderClient`):** Lectura de latitud, longitud y margen de precisión para geocercas.
+- **Llamadas telefónicas (`Intent.ACTION_DIAL`):** Marcación directa para contacto operativo.
+- **Navegación GPS Externa (`Intent.ACTION_VIEW` con esquema `geo:`):** Apertura directa de apps de mapas instaladas.
 
 ---
 
@@ -81,19 +135,10 @@ La aplicación está construida bajo un enfoque **MVVM (Model - View - ViewModel
 
 ---
 
-## Pantallas Principales
-
-1. **Login Screen (`LoginScreen.kt`):** Selector de rol, conmutador de idioma (`ES` | `EN`), precarga en segundo plano del backend en Render y ajuste dinámico ante el teclado virtual.
-2. **Servicios (`ServiciosScreen.kt`):** Agenda filtrable por fecha (**Hoy**, **Calendario**), tipo de servicio y estado, con banner indicador de modo sin conexión.
-3. **Detalle del Servicio (`DetalleScreen.kt`):** Datos del servicio desde Southbound, clima en ruta, validación de geocerca (150 m), timeline Origen → Destino, Check-in / Check-out persistido en Room + WorkManager, llamadas y navegación GPS.
-4. **Disponibilidad (`DisponibilidadScreen.kt`):** Bloqueo de fechas con validación de anticipación y detección de conflictos con servicios asignados.
-
----
-
 ## Pasos de Instalación de la APK (Versión Release Firmada)
 
 1. **Descargar la APK:**
-   - Ingresa a la sección [**Releases**](../../releases) de este repositorio en GitHub y descarga el archivo **`app-release.apk`** .
+   - Ingresa a la sección [**Releases**](../../releases) de este repositorio en GitHub y descarga el archivo **`app-release.apk`**.
 2. **Preparar el dispositivo Android (Android 8.0 / API 26 o superior):**
    - Si tienes instalada una versión previa de desarrollo (*debug*), desinstálala antes para evitar conflictos de firma digital.
    - En el teléfono, ve a **Ajustes → Seguridad / Privacidad → Instalar aplicaciones desconocidas** y habilita el permiso para tu navegador o gestor de archivos.
