@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,7 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,12 +40,111 @@ import com.example.proyectolince.BuildConfig
 import com.example.proyectolince.R
 import com.example.proyectolince.data.LocationHelper
 import com.example.proyectolince.data.network.WeatherRetrofitInstance
+import com.example.proyectolince.ui.obtenerImagenExcursion
 import com.example.proyectolince.ui.theme.*
 import com.example.proyectolince.ui.viewmodel.DetalleViewModel
 import kotlinx.coroutines.launch
 import java.util.Locale
 
 private enum class FaseServicio { SIN_INICIAR, EN_CURSO, FINALIZADO }
+
+private data class InfoIdiomaCliente(
+    val pais: String,
+    val idioma: String,
+    val bandera: String
+)
+
+private val CLIENTES_PAIS_POR_ID: Map<Int, String> = mapOf(
+    1 to "Reino Unido", 2 to "Chile", 3 to "Estados Unidos", 4 to "Reino Unido",
+    5 to "España", 6 to "Francia", 7 to "México", 8 to "Reino Unido",
+    9 to "Canadá", 10 to "Alemania", 11 to "Argentina", 12 to "Francia",
+    13 to "Alemania", 14 to "Argentina", 15 to "Canadá", 16 to "Brasil",
+    17 to "Brasil", 18 to "España", 19 to "España", 20 to "Brasil",
+    21 to "Estados Unidos", 22 to "Reino Unido", 23 to "Chile", 24 to "Canadá",
+    25 to "Canadá", 26 to "Brasil", 27 to "Reino Unido", 28 to "Brasil",
+    29 to "Estados Unidos", 30 to "Estados Unidos", 31 to "Francia", 32 to "España",
+    33 to "México", 34 to "Francia", 35 to "Francia", 36 to "Reino Unido",
+    37 to "Alemania", 38 to "México", 39 to "Canadá", 40 to "Canadá"
+)
+
+private val CLIENTES_PAIS_POR_NOMBRE: Map<String, String> = mapOf(
+    "andino tours" to "Brasil",
+    "andino viajes" to "Estados Unidos",
+    "andino voyages" to "Chile",
+    "araucaria expediciones" to "Reino Unido",
+    "araucaria explorers" to "Brasil",
+    "araucaria journeys" to "Brasil",
+    "araucaria trails" to "Alemania",
+    "araucaria voyages" to "Estados Unidos",
+    "austral explorers" to "Reino Unido",
+    "austral voyages" to "España",
+    "boreal expediciones" to "España",
+    "boreal journeys" to "Canadá",
+    "cobalto tours" to "Alemania",
+    "cobalto viajes" to "Canadá",
+    "cobalto voyages" to "Reino Unido",
+    "condor trails" to "Reino Unido",
+    "condor travel partners" to "Canadá",
+    "copihue journeys" to "Francia",
+    "copihue trails" to "Estados Unidos",
+    "glaciar explorers" to "España",
+    "glaciar tours" to "Francia",
+    "lenga trails" to "Francia",
+    "meridiano tours" to "Chile",
+    "nevado expediciones" to "Canadá",
+    "nevado tours" to "Estados Unidos",
+    "nevado voyages" to "México",
+    "nandu explorers" to "Alemania",
+    "nandu journeys" to "México",
+    "nandu trails" to "Canadá",
+    "nandu travel partners" to "Argentina",
+    "nandu viajes" to "Francia",
+    "nandu voyages" to "Francia",
+    "patagon tours" to "Reino Unido",
+    "patagon trails" to "Brasil",
+    "pehuen explorers" to "España",
+    "pehuen trails" to "Reino Unido",
+    "pehuen viajes" to "México",
+    "pehuen voyages" to "Canadá",
+    "quillay tours" to "Argentina",
+    "quillay trails" to "Brasil"
+)
+
+private fun resolverIdiomaCliente(clienteId: Int?, clienteNombre: String?): InfoIdiomaCliente {
+    val paisResuelto = clienteId?.let { CLIENTES_PAIS_POR_ID[it] }
+        ?: clienteNombre?.let { nombre ->
+            val clave = nombre
+                .replace("(Demo)", "", ignoreCase = true)
+                .trim()
+                .lowercase()
+                .replace("á", "a").replace("é", "e").replace("í", "i")
+                .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
+            CLIENTES_PAIS_POR_NOMBRE[clave]
+        }
+        ?: "Chile"
+
+    return when (paisResuelto.trim().lowercase()) {
+        "estados unidos", "reino unido", "canadá", "canada" ->
+            InfoIdiomaCliente(pais = paisResuelto, idioma = "Inglés", bandera = "🇺🇸")
+        "brasil" ->
+            InfoIdiomaCliente(pais = paisResuelto, idioma = "Portugués", bandera = "🇧🇷")
+        "francia" ->
+            InfoIdiomaCliente(pais = paisResuelto, idioma = "Francés", bandera = "🇫🇷")
+        "alemania" ->
+            InfoIdiomaCliente(pais = paisResuelto, idioma = "Alemán", bandera = "🇩🇪")
+        else ->
+            InfoIdiomaCliente(pais = paisResuelto, idioma = "Español", bandera = "🇨🇱")
+    }
+}
+
+private fun extraerDestinoLimpioExcursion(titulo: String): String {
+    return titulo
+        .replace(Regex("^(excursi[oó]n|city tour|tour guiado|tour de|tour)\\s+", RegexOption.IGNORE_CASE), "")
+        .replace(Regex(",\\s*sin gu[ií]a$", RegexOption.IGNORE_CASE), "")
+        .replace(Regex("\\(d[ií]a completo\\)", RegexOption.IGNORE_CASE), "")
+        .trim()
+        .ifBlank { titulo }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,21 +176,31 @@ fun DetalleScreen(
     val horaMostrar = servicio?.horaPickup ?: "--:--"
     val fechaMostrar = servicio?.fecha ?: ""
     val tipoMostrar = servicio?.tipo ?: "SERVICIO"
+    val esExcursion = tipoMostrar.equals("EXCURSION", ignoreCase = true) ||
+            servicio?.srv.equals("EX", ignoreCase = true)
     val tituloExcursion = servicio?.descripcion?.takeIf { it.isNotBlank() } ?: "Excursión / Tour"
+    val destinoTuristico = remember(tituloExcursion) { extraerDestinoLimpioExcursion(tituloExcursion) }
     val origenMostrar = servicio?.pickup ?: "---"
-    val origenRefMostrar = servicio?.notas ?: if (esGuia) "Meeting point" else "Pickup"
+    val origenRefMostrar = servicio?.notas ?: if (esGuia) "Meeting point" else "Pickup / Dropoff"
     val destinoMostrar = servicio?.dropoff ?: "---"
     val destinoRefMostrar = servicio?.descripcionPadre ?: "Dropoff"
     val grupoMostrar = servicio?.cliente?.nombre ?: "---"
     val paxTotal = servicio?.pax?.total ?: 0
     val contactoMostrar = servicio?.reserva?.referencia ?: "---"
 
+    val infoIdioma = remember(servicio?.cliente?.id, servicio?.cliente?.nombre) {
+        resolverIdiomaCliente(
+            clienteId = servicio?.cliente?.id,
+            clienteNombre = servicio?.cliente?.nombre
+        )
+    }
+
     val driverNombre = servicio?.transportista?.nombre ?: "N/A"
     val driverId = servicio?.transportista?.id?.toString() ?: "N/A"
-    val guiaNombre = servicio?.guia?.nombre ?: "N/A"
+    val guiaNombre = servicio?.guia?.nombre ?: "Sin guía asignado"
     val guiaId = servicio?.guia?.id?.toString() ?: "N/A"
-    val staffNombre = servicio?.transportista?.nombre ?: servicio?.guia?.nombre ?: "N/A"
-    val staffId = servicio?.transportista?.id?.toString() ?: servicio?.guia?.id?.toString() ?: "N/A"
+    val vehiculoInfo = servicio?.vehiculo?.let { "${it.patente} · ${it.tipo}" }
+        ?: (servicio?.descripcion ?: "---")
 
     val pasajerosPresentes = remember(paxTotal) {
         mutableStateMapOf<Int, Boolean>().apply {
@@ -139,8 +251,13 @@ fun DetalleScreen(
         }
     }
 
-    val lugarClima = destinoMostrar.takeIf { it.isNotBlank() && it != "---" }
-        ?: origenMostrar.takeIf { it.isNotBlank() && it != "---" }
+    val lugarClima = if (esExcursion) {
+        destinoTuristico.takeIf { it.isNotBlank() && it != "Excursión / Tour" }
+            ?: servicio?.oficina?.nombre
+    } else {
+        destinoMostrar.takeIf { it.isNotBlank() && it != "---" }
+            ?: origenMostrar.takeIf { it.isNotBlank() && it != "---" }
+    }
 
     val idiomaActual = Locale.getDefault().language
 
@@ -180,7 +297,17 @@ fun DetalleScreen(
     }
 
     fun abrirMapa() {
-        val intent = Intent(Intent.ACTION_VIEW, ("geo:0,0?q=" + Uri.encode(destinoMostrar)).toUri())
+        val destinoMapa = if (esExcursion) {
+            val ciudad = servicio?.oficina?.nombre.orEmpty()
+            if (ciudad.isNotBlank() && !destinoTuristico.contains(ciudad, ignoreCase = true)) {
+                "$destinoTuristico, $ciudad, Chile"
+            } else {
+                "$destinoTuristico, Chile"
+            }
+        } else {
+            destinoMostrar
+        }
+        val intent = Intent(Intent.ACTION_VIEW, ("geo:0,0?q=" + Uri.encode(destinoMapa)).toUri())
         try {
             contexto.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
@@ -215,7 +342,7 @@ fun DetalleScreen(
                         )
                         Text(
                             text = when {
-                                esGuia -> stringResource(R.string.titulo_detalle_excursion)
+                                esGuia || esExcursion -> stringResource(R.string.titulo_detalle_excursion)
                                 esCoordinador -> stringResource(R.string.titulo_supervision)
                                 else -> stringResource(R.string.titulo_detalle)
                             },
@@ -315,7 +442,7 @@ fun DetalleScreen(
                                             viewModel.registrarCheckOutConGps(
                                                 context = contexto,
                                                 codigoServicio = codigoMostrar,
-                                                nombreLugarDestino = destinoMostrar,
+                                                nombreLugarDestino = if (esExcursion) tituloExcursion else destinoMostrar,
                                                 observaciones = obsFinal,
                                                 gps = snap
                                             ) { mensaje ->
@@ -522,7 +649,25 @@ fun DetalleScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        if (esGuia) {
+                        if (esExcursion) {
+                            Image(
+                                painter = painterResource(
+                                    id = obtenerImagenExcursion(
+                                        descripcion = tituloExcursion,
+                                        oficinaNombre = servicio?.oficina?.nombre.orEmpty()
+                                    )
+                                ),
+                                contentDescription = tituloExcursion,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(175.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                            )
+                            Spacer(modifier = Modifier.height(14.dp))
+                        }
+
+                        if (esGuia || esExcursion) {
                             Text(
                                 text = "TOUR / ACTIVITY",
                                 fontSize = 11.sp,
@@ -680,10 +825,20 @@ fun DetalleScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text("CLIENT", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextoGris)
                                     Text(grupoMostrar, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextoOscuro)
-                                    Text("Ref: $contactoMostrar", fontSize = 12.sp, color = TextoGris)
+                                    Text(
+                                        text = "Idioma: ${infoIdioma.bandera} ${infoIdioma.idioma} (${infoIdioma.pais})",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = AzulPrincipal
+                                    )
+                                    Text(
+                                        text = "Ref: $contactoMostrar",
+                                        fontSize = 12.sp,
+                                        color = TextoGris
+                                    )
                                 }
                                 Surface(color = AzulSecundario, shape = RoundedCornerShape(8.dp)) {
                                     Text(
@@ -711,6 +866,7 @@ fun DetalleScreen(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(grupoMostrar, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextoOscuro)
                                 Spacer(modifier = Modifier.height(4.dp))
+
                                 Surface(color = FondoPantalla, shape = RoundedCornerShape(6.dp)) {
                                     Text(
                                         "$paxTotal pax",
@@ -721,7 +877,18 @@ fun DetalleScreen(
                                     )
                                 }
 
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                Text("IDIOMA", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextoGris)
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "${infoIdioma.bandera} ${infoIdioma.idioma} (${infoIdioma.pais})",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = AzulPrincipal
+                                )
+
+                                Spacer(modifier = Modifier.height(10.dp))
 
                                 Text("REF", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextoGris)
                                 Text(contactoMostrar, fontSize = 12.sp, color = TextoOscuro)
@@ -733,20 +900,56 @@ fun DetalleScreen(
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.weight(1f)
                         ) {
+                            val esTransfer = tipoMostrar.equals("TRANSFER", ignoreCase = true)
+                            val tieneGuia = servicio?.guia != null
+                            val vehiculoIdMostrar = servicio?.vehiculo?.id?.toString()
+
+                            val tituloTarjeta = when {
+                                esGuia -> "DRIVER ASSIGNED"
+                                esTransfer -> "VEHICLE ASSIGNED"
+                                tieneGuia -> "GUIDE ASSIGNED"
+                                else -> "VEHICLE ASSIGNED"
+                            }
+
+                            val datoPrincipal = when {
+                                esGuia -> driverNombre
+                                esTransfer -> vehiculoInfo
+                                tieneGuia -> guiaNombre
+                                else -> vehiculoInfo
+                            }
+
+                            val datoSecundario = when {
+                                esGuia -> vehiculoInfo
+                                esTransfer -> servicio?.descripcion ?: "Traslado privado"
+                                tieneGuia -> vehiculoInfo
+                                else -> "Tour sin guía"
+                            }
+
+                            val idMostrar = when {
+                                esGuia -> driverId
+                                esTransfer -> vehiculoIdMostrar ?: driverId
+                                tieneGuia -> guiaId
+                                else -> vehiculoIdMostrar ?: driverId
+                            }
+
                             Column(modifier = Modifier.padding(14.dp)) {
                                 EtiquetaSeccion(
-                                    icono = if (esGuia) Icons.Default.DirectionsBus else Icons.Default.DirectionsCar,
-                                    texto = stringResource(R.string.recurso_asignado)
+                                    icono = when {
+                                        esGuia -> Icons.Default.DirectionsBus
+                                        !esTransfer && tieneGuia -> Icons.Default.RecordVoiceOver
+                                        else -> Icons.Default.DirectionsCar
+                                    },
+                                    texto = tituloTarjeta
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = if (esGuia) driverNombre else staffNombre,
+                                    text = datoPrincipal,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = TextoOscuro
                                 )
                                 Text(
-                                    text = servicio?.descripcion ?: "---",
+                                    text = datoSecundario,
                                     fontSize = 11.sp,
                                     color = TextoGris
                                 )
@@ -770,7 +973,7 @@ fun DetalleScreen(
                                         Box(modifier = Modifier.size(6.dp).background(AzulPrincipal, CircleShape))
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = if (esGuia) driverId else staffId,
+                                            text = idMostrar,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = TextoOscuro

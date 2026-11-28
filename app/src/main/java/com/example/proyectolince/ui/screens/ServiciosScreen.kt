@@ -31,6 +31,7 @@ import com.example.proyectolince.R
 import com.example.proyectolince.data.EstadoServicio
 import com.example.proyectolince.data.Servicio
 import com.example.proyectolince.data.TipoServicio
+import com.example.proyectolince.ui.obtenerImagenExcursion
 import com.example.proyectolince.ui.theme.*
 import com.example.proyectolince.ui.viewmodel.ServiciosViewModel
 import kotlinx.coroutines.launch
@@ -820,32 +821,90 @@ private fun ContenidoTarjetaCoordinador(servicio: Servicio) {
 private fun ContenidoTarjetaGuia(servicio: Servicio) {
     val datosGuia = remember(servicio.referencia) { parsearReferenciaGuia(servicio.referencia) }
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(
-            text = servicio.titulo,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextoOscuro,
-            modifier = Modifier.weight(1f)
-        )
-
-        if (datosGuia.codigoReserva != null) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Surface(
-                color = AzulSecundario,
-                shape = RoundedCornerShape(8.dp)
+    if (servicio.tipo == TipoServicio.EXCURSION) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp)
+                .clip(RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.BottomStart
+        ) {
+            Image(
+                painter = painterResource(
+                    id = obtenerImagenExcursion(servicio.titulo, servicio.referencia)
+                ),
+                contentDescription = servicio.titulo,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))
+                        )
+                    )
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
             ) {
                 Text(
-                    text = "Ref: ${datosGuia.codigoReserva}",
-                    fontSize = 11.sp,
+                    text = servicio.titulo,
+                    color = Color.White,
                     fontWeight = FontWeight.Bold,
-                    color = AzulPrincipal,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    fontSize = 16.sp,
+                    modifier = Modifier.weight(1f)
                 )
+                if (datosGuia.codigoReserva != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        color = AzulSecundario,
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "Ref: ${datosGuia.codigoReserva}",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AzulPrincipal,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
+        ) {
+            Text(
+                text = servicio.titulo,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextoOscuro,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (datosGuia.codigoReserva != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    color = AzulSecundario,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "Ref: ${datosGuia.codigoReserva}",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AzulPrincipal,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
         }
     }
@@ -948,7 +1007,12 @@ private fun ContenidoTarjetaGuia(servicio: Servicio) {
 
 @Composable
 private fun ContenidoTarjetaTransporte(servicio: Servicio) {
-    val imagen = servicio.imagen
+    val imagen = if (servicio.tipo == TipoServicio.EXCURSION) {
+        obtenerImagenExcursion(servicio.titulo, servicio.referencia)
+    } else {
+        servicio.imagen
+    }
+
     if (imagen != null) {
         Box(
             modifier = Modifier

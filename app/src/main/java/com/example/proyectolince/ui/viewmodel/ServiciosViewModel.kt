@@ -49,7 +49,7 @@ class ServiciosViewModel(
 
                     _uiState.value = ServiciosUiState(
                         isLoading = false,
-                        servicios = filtrarPorRol(todos, rolUsuario),
+                        servicios = filtrarPorRol(todos, rolUsuario, idUsuario),
                         modoOffline = false
                     )
                 }
@@ -59,7 +59,7 @@ class ServiciosViewModel(
                         val todos = cacheadosDto.map { it.toServicioUi() }
                         _uiState.value = ServiciosUiState(
                             isLoading = false,
-                            servicios = filtrarPorRol(todos, rolUsuario),
+                            servicios = filtrarPorRol(todos, rolUsuario, idUsuario),
                             modoOffline = true
                         )
                     } else {
@@ -73,15 +73,35 @@ class ServiciosViewModel(
         }
     }
 
-    private fun filtrarPorRol(todos: List<Servicio>, rolUsuario: String): List<Servicio> {
+    private fun filtrarPorRol(
+        todos: List<Servicio>,
+        rolUsuario: String,
+        idUsuario: String?
+    ): List<Servicio> {
+        val idLimpio = idUsuario?.trim()?.removePrefix("#")?.takeIf { it.isNotBlank() }
+
         return when (rolUsuario.uppercase().trim()) {
-            "DRIVER", "TRANSPORTISTA" -> todos.filter { servicio ->
-                servicio.tipo == TipoServicio.TRANSFER ||
-                        servicio.tipo == TipoServicio.EXCURSION
+            "DRIVER", "TRANSPORTISTA" -> {
+                val delRol = todos.filter {
+                    it.tipo == TipoServicio.TRANSFER || it.tipo == TipoServicio.EXCURSION
+                }
+                if (idLimpio != null) {
+                    val propios = delRol.filter { it.transportistaId?.trim() == idLimpio }
+                    propios.ifEmpty { delRol }
+                } else {
+                    delRol
+                }
             }
-            "GUIA" -> todos.filter { servicio ->
-                servicio.tipo == TipoServicio.GUIADO ||
-                        servicio.tipo == TipoServicio.EXCURSION
+            "GUIA" -> {
+                val delRol = todos.filter {
+                    it.tipo == TipoServicio.GUIADO || it.tipo == TipoServicio.EXCURSION
+                }
+                if (idLimpio != null) {
+                    val propios = delRol.filter { it.guiaId?.trim() == idLimpio }
+                    propios.ifEmpty { delRol }
+                } else {
+                    delRol
+                }
             }
             else -> todos
         }
