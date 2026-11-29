@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,12 +128,25 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                var mostrarAccesibilidad by rememberSaveable { mutableStateOf(false) }
+                TextButton(onClick = { mostrarAccesibilidad = !mostrarAccesibilidad }) {
+                    Text(stringResource(R.string.accesibilidad_titulo))
+                }
+                if (mostrarAccesibilidad) SelectorTamanoTexto()
+
                 // Selector de Rol
                 Surface(
                     color = Color(0xFFE2E8F0).copy(alpha = 0.6f),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
+                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) {
+                        Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Rol.entries.forEach { rol ->
+                                RolTab(rol, uiState.rolSeleccionado == rol, { viewModel.onRolSelected(rol) }, Modifier.fillMaxWidth())
+                            }
+                        }
+                    } else {
                     Row(
                         modifier = Modifier.padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -141,9 +155,11 @@ fun LoginScreen(
                             RolTab(
                                 rol = rol,
                                 seleccionado = uiState.rolSeleccionado == rol,
-                                onClick = { viewModel.onRolSelected(rol) }
+                                onClick = { viewModel.onRolSelected(rol) },
+                                modifier = Modifier.weight(1f)
                             )
                         }
+                    }
                     }
                 }
 
@@ -270,7 +286,7 @@ fun LoginScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = AzulPrincipal),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                 ) {
                     if (uiState.isLoading) {
                         CircularProgressIndicator(
@@ -345,10 +361,11 @@ private fun SelectorIdiomaCompacto(
 }
 
 @Composable
-private fun RowScope.RolTab(
+private fun RolTab(
     rol: Rol,
     seleccionado: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Button(
         onClick = onClick,
@@ -359,9 +376,7 @@ private fun RowScope.RolTab(
             contentColor = if (seleccionado) TextoOscuro else TextoGris
         ),
         elevation = if (seleccionado) ButtonDefaults.buttonElevation(defaultElevation = 2.dp) else null,
-        modifier = Modifier
-            .weight(1f)
-            .height(40.dp)
+        modifier = modifier.heightIn(min = 40.dp)
     ) {
         Icon(rol.icono, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.width(4.dp))
@@ -369,7 +384,7 @@ private fun RowScope.RolTab(
             text = stringResource(rol.etiquetaRes),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1
+            maxLines = 3
         )
     }
 }

@@ -326,7 +326,7 @@ fun NotificacionesScreen(
                                 onClick = { onNavigateToDetalle()},
                                 colors = ButtonDefaults.buttonColors(containerColor = AzulPrincipal, contentColor = Color.White),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.align(Alignment.End).height(48.dp)
+                                modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)
                             ) {
                                 Text("Ver Servicio")
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -484,7 +484,7 @@ fun NotificacionesScreen(
                                     onClick = { onNavigateToDetalle()},
                                     colors = ButtonDefaults.buttonColors(containerColor = AzulSecundario, contentColor = TextoOscuro),
                                     shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f).height(48.dp)
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                 ) {
                                     Text("Ver Detalles", fontSize = 12.sp)
                                 }
@@ -497,7 +497,7 @@ fun NotificacionesScreen(
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = VerdeConfirmado, contentColor = Color.White),
                                         shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.weight(1f).height(48.dp)
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     ) {
                                         Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
@@ -507,7 +507,7 @@ fun NotificacionesScreen(
                                     Surface(
                                         color = VerdeFondoBadge,
                                         shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.weight(1f).height(48.dp)
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     ) {
                                         Row(
                                             horizontalArrangement = Arrangement.Center,

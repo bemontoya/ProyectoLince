@@ -327,7 +327,7 @@ fun DisponibilidadScreen(
                     OutlinedButton(
                         onClick = { alternarBloqueo() },
                         enabled = seleccionada != null,
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = TextoOscuro)
                     ) {
@@ -618,7 +618,8 @@ private fun RowScope.DiaCalendario(
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .width(34.dp)
+                .heightIn(min = 34.dp)
                 .clip(CircleShape)
                 .background(
                     when {

@@ -346,7 +346,7 @@ fun ServiciosScreen(
                         label = {
                             Text(
                                 if (modoFecha == ModoFecha.FECHA_ESPECIFICA) fechaSeleccionadaIso else "Calendario",
-                                maxLines = 1
+                                maxLines = 3
                             )
                         },
                         shape = RoundedCornerShape(20.dp),
@@ -624,7 +624,7 @@ private fun ServicioCard(
                             color = colores.textoBadge,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1,
+                            maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
@@ -637,7 +637,7 @@ private fun ServicioCard(
                         fontSize = 12.sp,
                         color = TextoOscuro,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1
+                        maxLines = 3
                     )
                 }
 
@@ -658,7 +658,7 @@ private fun ServicioCard(
                                     onClick = onConfirmar,
                                     colors = ButtonDefaults.buttonColors(containerColor = AzulPrincipal, contentColor = Color.White),
                                     shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f).height(48.dp)
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                 ) {
                                     Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -668,7 +668,7 @@ private fun ServicioCard(
                                     onClick = onRechazar,
                                     colors = ButtonDefaults.buttonColors(containerColor = RojoRechazar, contentColor = RojoTextoRechazar),
                                     shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f).height(48.dp)
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                 ) {
                                     Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -681,7 +681,7 @@ private fun ServicioCard(
                                 onClick = onClick,
                                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = AzulSecundario, contentColor = AzulPrincipal),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth().height(44.dp)
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                             ) {
                                 Text(stringResource(R.string.btn_supervisar))
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -697,7 +697,7 @@ private fun ServicioCard(
                                 onClick = onCheckIn,
                                 colors = ButtonDefaults.buttonColors(containerColor = AzulPrincipal, contentColor = Color.White),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Icon(Icons.Default.FormatListBulleted, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -708,7 +708,7 @@ private fun ServicioCard(
                                 onClick = onClick,
                                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = AzulSecundario, contentColor = AzulPrincipal),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth().height(46.dp)
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                             ) {
                                 Text(
                                     text = if (esCoordinador) stringResource(R.string.btn_supervisar)
@@ -788,7 +788,7 @@ private fun ContenidoTarjetaCoordinador(servicio: Servicio) {
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (tieneTransp) TextoOscuro else NaranjaPendiente,
-                    maxLines = 1,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -808,7 +808,7 @@ private fun ContenidoTarjetaCoordinador(servicio: Servicio) {
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = if (tieneGuia) TextoOscuro else NaranjaPendiente,
-                        maxLines = 1,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -978,7 +978,7 @@ private fun ContenidoTarjetaGuia(servicio: Servicio) {
                             fontSize = 12.sp,
                             color = TextoOscuro,
                             fontWeight = FontWeight.Medium,
-                            maxLines = 1,
+                            maxLines = 3,
                             overflow = TextOverflow.Ellipsis
                         )
                     }

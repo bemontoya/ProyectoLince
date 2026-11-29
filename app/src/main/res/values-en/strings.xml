@@ -100,4 +100,12 @@
     <string name="docs_subtitulo">Check your registered documents</string>
     <string name="cerrar_sesion">Log Out</string>
     <string name="guardar_cambios">Save changes</string>
+    <string name="accesibilidad_titulo" formatted="false">Accessibility · Text size</string>
+    <string name="accesibilidad_descripcion" formatted="false">Enlarge text throughout the app. Your Android text size setting is respected.</string>
+    <string name="texto_normal" formatted="false">Normal (100%)</string>
+    <string name="texto_mediano" formatted="false">Medium (115%)</string>
+    <string name="texto_grande" formatted="false">Large (130%)</string>
+    <string name="texto_extra" formatted="false">Extra large (150%)</string>
+    <string name="accesibilidad_muestra" formatted="false">Example: next confirmed service.</string>
+    <string name="accesibilidad_restablecer" formatted="false">Reset text size</string>
 </resources>
