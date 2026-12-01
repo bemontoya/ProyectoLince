@@ -247,6 +247,9 @@ fun PerfilScreen(
 
                         HorizontalDivider(color = FondoPantalla, thickness = 1.dp)
 
+                        SelectorTamanoTexto()
+                        HorizontalDivider(color = FondoPantalla, thickness = 1.dp)
+
                         SelectorIdiomaItem(
                             idiomaActual = idiomaActual,
                             onSeleccionarIdioma = onCambiarIdioma
@@ -284,7 +287,7 @@ fun PerfilScreen(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .heightIn(min = 50.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Logout,

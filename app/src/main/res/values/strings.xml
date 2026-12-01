@@ -99,4 +99,12 @@
     <string name="docs_subtitulo">Consulta tus documentos registrados</string>
     <string name="cerrar_sesion">Cerrar Sesión</string>
     <string name="guardar_cambios">Guardar cambios</string>
+    <string name="accesibilidad_titulo" formatted="false">Accesibilidad · Tamaño del texto</string>
+    <string name="accesibilidad_descripcion" formatted="false">Aumenta las letras de toda la aplicación. Se conserva el tamaño configurado en Android.</string>
+    <string name="texto_normal" formatted="false">Normal (100 %)</string>
+    <string name="texto_mediano" formatted="false">Mediano (115 %)</string>
+    <string name="texto_grande" formatted="false">Grande (130 %)</string>
+    <string name="texto_extra" formatted="false">Extragrande (150 %)</string>
+    <string name="accesibilidad_muestra" formatted="false">Ejemplo: próximo servicio confirmado.</string>
+    <string name="accesibilidad_restablecer" formatted="false">Restablecer tamaño</string>
 </resources>

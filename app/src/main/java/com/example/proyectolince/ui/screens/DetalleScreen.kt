@@ -394,7 +394,7 @@ fun DetalleScreen(
                             Surface(
                                 color = bgBarra,
                                 shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.fillMaxWidth().height(50.dp)
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
                             ) {
                                 Row(
                                     horizontalArrangement = Arrangement.Center,
@@ -454,7 +454,7 @@ fun DetalleScreen(
                                 FaseServicio.FINALIZADO -> Surface(
                                     color = VerdeConfirmado,
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                                 ) {
                                     Row(
                                         horizontalArrangement = Arrangement.Center,
@@ -1107,7 +1107,7 @@ fun DetalleScreen(
                             containerColor = AzulSecundario,
                             contentColor = AzulPrincipal
                         ),
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Icon(Icons.Default.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -1126,7 +1126,7 @@ private fun BotonPrincipal(texto: String, icono: ImageVector, onClick: () -> Uni
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = AzulPrincipal, contentColor = Color.White),
-        modifier = Modifier.fillMaxWidth().height(52.dp)
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
     ) {
         Icon(icono, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))

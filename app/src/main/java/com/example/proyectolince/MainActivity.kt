@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import com.example.proyectolince.navigation.AppNavigation
 import com.example.proyectolince.ui.theme.ProyectoLinceTheme
+import com.example.proyectolince.ui.theme.ProveedorAccesibilidad
 import com.southbound.proyectolince.data.local.SessionManager
 import java.util.Locale
 
@@ -40,7 +41,7 @@ class MainActivity : ComponentActivity() {
             key(cleanCode) {
                 CompositionLocalProvider(LocalConfiguration provides localizedConfig) {
                     ProyectoLinceTheme {
-                        AppNavigation()
+                        ProveedorAccesibilidad { AppNavigation() }
                     }
                 }
             }
