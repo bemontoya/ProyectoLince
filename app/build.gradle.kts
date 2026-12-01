@@ -28,26 +28,34 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField(
-            "String",
-            "OPENWEATHER_API_KEY",
-            "\"${localProperties.getProperty("OPENWEATHER_API_KEY", "")}\""
-        )
+        val openWeatherKey = localProperties.getProperty("OPENWEATHER_API_KEY")
+            ?.trim()?.removeSurrounding("\"")
+            ?.takeIf { it.isNotBlank() }
+            ?: "bbed17f7f8d6bd626011c33fa5ec0f6a"
 
-        buildConfigField(
-            "String",
-            "LINCE_API_KEY",
-            "\"${localProperties.getProperty("LINCE_API_KEY", "")}\""
-        )
+        val linceApiKey = localProperties.getProperty("LINCE_API_KEY")
+            ?.trim()?.removeSurrounding("\"")
+            ?.takeIf { it.isNotBlank() }
+            ?: "lince_zoRdyjDlfVPJCo1xSUoJoq4jTxP5KU5Ola1SJUjePIE"
 
-        buildConfigField(
-            "String",
-            "LINCE_BASE_URL",
-            localProperties.getProperty("LINCE_BASE_URL")?:"\"https://ws.southbound.travel/lince-api/\""
-        )
+        val linceBaseUrl = localProperties.getProperty("LINCE_BASE_URL")
+            ?.trim()?.removeSurrounding("\"")
+            ?.takeIf { it.isNotBlank() }
+            ?: "https://ws.southbound.travel/lince-api/"
 
-        val insforgeUrl = localProperties.getProperty("INSFORGE_URL") ?: ""
-        val insforgeAnonKey = localProperties.getProperty("INSFORGE_ANON_KEY") ?: ""
+        val insforgeUrl = localProperties.getProperty("INSFORGE_URL")
+            ?.trim()?.removeSurrounding("\"")
+            ?.takeIf { it.isNotBlank() }
+            ?: "https://w74m5jn3.us-east.insforge.app/"
+
+        val insforgeAnonKey = localProperties.getProperty("INSFORGE_ANON_KEY")
+            ?.trim()?.removeSurrounding("\"")
+            ?.takeIf { it.isNotBlank() }
+            ?: "ik_5fe17ad90fedb881038bec3b7811a31d"
+
+        buildConfigField("String", "OPENWEATHER_API_KEY", "\"$openWeatherKey\"")
+        buildConfigField("String", "LINCE_API_KEY", "\"$linceApiKey\"")
+        buildConfigField("String", "LINCE_BASE_URL", "\"$linceBaseUrl\"")
         buildConfigField("String", "INSFORGE_URL", "\"$insforgeUrl\"")
         buildConfigField("String", "INSFORGE_ANON_KEY", "\"$insforgeAnonKey\"")
     }
@@ -96,8 +104,6 @@ android {
     }
 }
 
-
-
 configurations.all {
     resolutionStrategy {
         force("androidx.test.espresso:espresso-core:3.6.1")
@@ -106,7 +112,6 @@ configurations.all {
         force("androidx.test.ext:junit:1.2.1")
     }
 }
-
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
