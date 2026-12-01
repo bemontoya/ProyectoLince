@@ -51,6 +51,10 @@
     <string name="destino">DESTINO</string>
     <string name="punto_encuentro">PUNTO DE ENCUENTRO (PICKUP)</string>
     <string name="pasajeros">PASAJEROS</string>
+    <string name="guia_asignado">GUÍA ASIGNADO</string>
+    <string name="sin_guia_asignado">Sin guía asignado</string>
+    <string name="guia_demo_nombre">Camila Rojas</string>
+    <string name="guia_demo_codigo">GUI-DEMO-01</string>
     <string name="recurso_asignado">RECURSO ASIGNADO</string>
     <string name="btn_checkin_gps">REGISTRAR CHECK-IN GPS</string>
     <string name="btn_checkout_gps">REGISTRAR CHECK-OUT GPS</string>
