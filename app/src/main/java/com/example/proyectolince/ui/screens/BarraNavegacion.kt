@@ -11,6 +11,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -18,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.proyectolince.R
 import com.example.proyectolince.ui.theme.*
+import com.example.proyectolince.ui.tour.tourTarget
+
 
 enum class Destino(
     val ruta: String,
@@ -35,7 +38,8 @@ fun BarraNavegacion(
     onNavegar: (Destino) -> Unit
 ) {
     NavigationBar(
-        containerColor = Color.White
+        containerColor = Color.White,
+        modifier = Modifier.tourTarget("barra_nav")
     ) {
         Destino.entries.forEach { destino ->
             val esSeleccionado = seleccionado == destino

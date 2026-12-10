@@ -33,12 +33,14 @@ import com.example.proyectolince.data.Servicio
 import com.example.proyectolince.data.TipoServicio
 import com.example.proyectolince.ui.obtenerImagenExcursion
 import com.example.proyectolince.ui.theme.*
+import com.example.proyectolince.ui.tour.tourTarget
 import com.example.proyectolince.ui.viewmodel.ServiciosViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+
 
 private data class OpcionFiltroEstado(@StringRes val nombreRes: Int, val estado: EstadoServicio?)
 
@@ -209,7 +211,9 @@ fun ServiciosScreen(
                     IconButton(onClick = { viewModel.cargarServiciosPorRol(rolUsuario, idUsuario, context) }) {
                         Icon(Icons.Default.Refresh, contentDescription = null, tint = TextoOscuro)
                     }
-                    IconButton(onClick = onNavigateToNotificaciones) {
+                    IconButton(
+                        onClick = onNavigateToNotificaciones,
+                        modifier = Modifier.tourTarget("campana")) {
                         Icon(Icons.Default.Notifications, contentDescription = null, tint = TextoOscuro)
                     }
                 },
@@ -303,7 +307,9 @@ fun ServiciosScreen(
             // 1. FILTRO DE FECHA: Vista «Hoy», Todas, Fechas rápidas y Calendario
             item {
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .tourTarget("filtros_fecha")
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -378,7 +384,9 @@ fun ServiciosScreen(
             // 2. FILTRO POR TIPO DE SERVICIO (TRANSFER, GUIDED_SERVICE, EXCURSION)
             item {
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .tourTarget("filtros_tipo")
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     opcionesFiltroTipo.forEach { opcion ->

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.proyectolince.ui.theme.*
 import kotlinx.coroutines.launch
+import com.example.proyectolince.ui.tour.tourTarget
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -189,7 +190,7 @@ fun NotificacionesScreen(
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().tourTarget("buscador_notif")
                 )
             }
 

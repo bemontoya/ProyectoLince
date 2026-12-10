@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ARCHIVO NUEVO: app/src/main/res/values-en/strings_tour.xml (inglés) -->
+<resources>
+    <string name="tour_anterior">Back</string>
+    <string name="tour_siguiente">Next</string>
+    <string name="tour_entendido">Got it!</string>
+    <string name="tour_saltar">Skip</string>
+    <string name="tour_paso_de">%1$d / %2$d</string>
+
+    <string name="tour_replay_titulo">Replay tutorial</string>
+    <string name="tour_replay_subtitulo">Review what each button does</string>
+
+    <string name="tour_fecha_titulo">Filter by date</string>
+    <string name="tour_fecha_texto">Pick Today, All or open the calendar to see only the services of a specific day.</string>
+    <string name="tour_tipo_titulo">Filter by type</string>
+    <string name="tour_tipo_texto">Separate transfers, guided services and excursions with one tap. Further down you can also filter by status.</string>
+    <string name="tour_nav_titulo">Bottom menu</string>
+    <string name="tour_nav_texto">Move between Services, Availability and Profile from here.</string>
+    <string name="tour_campana_titulo">Notifications</string>
+    <string name="tour_campana_texto">Tap the bell to see dispatch alerts, flight changes and newly assigned services.</string>
+
+    <string name="tour_buscador_titulo">Search alerts</string>
+    <string name="tour_buscador_texto">Type a flight, a route or an alert to find it quickly among your notifications.</string>
+
+    <string name="tour_interruptor_titulo">Your availability</string>
+    <string name="tour_interruptor_texto">Turn this switch on or off to tell dispatch whether they can assign you new services.</string>
+    <string name="tour_calendario_titulo">Shift calendar</string>
+    <string name="tour_calendario_texto">Orange: pending service. Green: confirmed. Red: blocked day. Tap a day and use Block selected day (7 days in advance).</string>
+
+    <string name="tour_editar_titulo">Your profile</string>
+    <string name="tour_editar_texto">Here you can edit your phone number and your work shift.</string>
+    <string name="tour_tamano_titulo">Text size</string>
+    <string name="tour_tamano_texto">If reading is hard, enlarge the letters across the whole app with these options.</string>
+</resources>

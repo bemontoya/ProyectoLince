@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.proyectolince.R
 import com.example.proyectolince.ui.theme.*
+import com.example.proyectolince.ui.tour.tourTarget   // NUEVO: permite marcar elementos para el tutorial
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,7 +40,9 @@ fun PerfilScreen(
     onNavigateToServicios: () -> Unit = {},
     onNavigateToDetalle: () -> Unit = {},
     onNavigateToDisponibilidad: () -> Unit = {},
-    onNavigateToNotificaciones: () -> Unit = {}
+    onNavigateToNotificaciones: () -> Unit = {},
+    // NUEVO: AppNavigation lo usa para reiniciar el tutorial desde el botón "Ver tutorial de nuevo"
+    onVerTutorial: () -> Unit = {},
 ) {
     val inicialUsuario = nombreUsuario.firstOrNull()?.uppercase() ?: "D"
     val etiquetaRol = when (rolUsuario.uppercase().trim()) {
@@ -238,16 +241,24 @@ fun PerfilScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                        OpcionPerfilItem(
-                            icono = Icons.Default.Badge,
-                            titulo = stringResource(R.string.editar_perfil_titulo),
-                            subtitulo = "$telefonoUsuario • $turnoUsuario",
-                            onClick = onNavigateToEditarPerfil
-                        )
+
+                        // NUEVO: el Box ENVUELVE la opción (lleva llaves { }) y le pone la marca
+                        // "editar_perfil". Así el tutorial sabe dónde está este elemento.
+                        Box(modifier = Modifier.tourTarget("editar_perfil")) {
+                            OpcionPerfilItem(
+                                icono = Icons.Default.Badge,
+                                titulo = stringResource(R.string.editar_perfil_titulo),
+                                subtitulo = "$telefonoUsuario • $turnoUsuario",
+                                onClick = onNavigateToEditarPerfil
+                            )
+                        }
 
                         HorizontalDivider(color = FondoPantalla, thickness = 1.dp)
 
-                        SelectorTamanoTexto()
+                        // NUEVO: lo mismo con el selector de tamaño de texto (marca "tamano_texto")
+                        Box(modifier = Modifier.tourTarget("tamano_texto")) {
+                            SelectorTamanoTexto()
+                        }
                         HorizontalDivider(color = FondoPantalla, thickness = 1.dp)
 
                         SelectorIdiomaItem(
@@ -272,6 +283,15 @@ fun PerfilScreen(
                             subtitulo = stringResource(R.string.docs_subtitulo),
                             badgeColor = VerdeConfirmado,
                             onClick = { }
+                        )
+
+                        // NUEVO: opción para volver a ver el tutorial cuando quieras
+                        HorizontalDivider(color = FondoPantalla, thickness = 1.dp)
+                        OpcionPerfilItem(
+                            icono = Icons.Default.Info,
+                            titulo = stringResource(R.string.tour_replay_titulo),
+                            subtitulo = stringResource(R.string.tour_replay_subtitulo),
+                            onClick = onVerTutorial   // reinicia el tutorial (lo maneja AppNavigation)
                         )
                     }
                 }

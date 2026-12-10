@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Botones y textos de la tarjeta -->
+    <string name="tour_anterior">Anterior</string>
+    <string name="tour_siguiente">Siguiente</string>
+    <string name="tour_entendido">¡Entendido!</string>
+    <string name="tour_saltar">Saltar</string>
+    <string name="tour_paso_de">%1$d / %2$d</string>
+
+    <!-- Opción nueva en Perfil -->
+    <string name="tour_replay_titulo">Ver tutorial de nuevo</string>
+    <string name="tour_replay_subtitulo">Repasa para qué sirve cada botón</string>
+
+    <!-- Consejos: Servicios -->
+    <string name="tour_fecha_titulo">Filtra por fecha</string>
+    <string name="tour_fecha_texto">Elige «Hoy», «Todas» o abre el calendario para ver solo los servicios de un día específico.</string>
+    <string name="tour_tipo_titulo">Filtra por tipo</string>
+    <string name="tour_tipo_texto">Separa traslados, servicios guiados y excursiones con un solo toque. Más abajo también puedes filtrar por estado.</string>
+    <string name="tour_nav_titulo">Menú inferior</string>
+    <string name="tour_nav_texto">Desde aquí te mueves entre Servicios, Disponibilidad y Perfil.</string>
+    <string name="tour_campana_titulo">Notificaciones</string>
+    <string name="tour_campana_texto">Toca la campana para ver alertas de despacho, cambios de vuelo y nuevos servicios asignados.</string>
+
+    <!-- Consejos: Notificaciones -->
+    <string name="tour_buscador_titulo">Busca alertas</string>
+    <string name="tour_buscador_texto">Escribe un vuelo, una ruta o una alerta para encontrarla rápido entre tus notificaciones.</string>
+
+    <!-- Consejos: Disponibilidad -->
+    <string name="tour_interruptor_titulo">Tu disponibilidad</string>
+    <string name="tour_interruptor_texto">Activa o desactiva este interruptor para indicar si despacho puede asignarte nuevos servicios.</string>
+    <string name="tour_calendario_titulo">Calendario de turnos</string>
+    <string name="tour_calendario_texto">Naranja: servicio pendiente. Verde: confirmado. Rojo: día bloqueado. Toca un día y usa «Bloquear día seleccionado» (con 7 días de anticipación).</string>
+
+    <!-- Consejos: Perfil -->
+    <string name="tour_editar_titulo">Tu perfil</string>
+    <string name="tour_editar_texto">Aquí puedes editar tu teléfono y tu turno de trabajo.</string>
+    <string name="tour_tamano_titulo">Tamaño del texto</string>
+    <string name="tour_tamano_texto">Si te cuesta leer, aumenta las letras de toda la aplicación con estas opciones.</string>
+</resources>
