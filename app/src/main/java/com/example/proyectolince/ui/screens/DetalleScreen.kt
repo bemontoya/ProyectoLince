@@ -146,6 +146,22 @@ private fun extraerDestinoLimpioExcursion(titulo: String): String {
         .ifBlank { titulo }
 }
 
+private val GUIAS_DEMO = listOf(
+    "Camila Rojas" to "GUI-DEMO-01",
+    "Matías Herrera" to "GUI-DEMO-02",
+    "Valentina Pérez" to "GUI-DEMO-03",
+    "Sebastián Muñoz" to "GUI-DEMO-04",
+    "Antonia Silva" to "GUI-DEMO-05",
+    "Benjamín Torres" to "GUI-DEMO-06",
+    "Francisca Díaz" to "GUI-DEMO-07",
+    "Joaquín Vega" to "GUI-DEMO-08"
+)
+
+private fun guiaDemoParaServicio(claveServicio: String): Pair<String, String> {
+    val indice = (claveServicio.hashCode().toUInt() % GUIAS_DEMO.size.toUInt()).toInt()
+    return GUIAS_DEMO[indice]
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetalleScreen(
@@ -197,8 +213,11 @@ fun DetalleScreen(
 
     val driverNombre = servicio?.transportista?.nombre ?: "N/A"
     val driverId = servicio?.transportista?.id?.toString() ?: "N/A"
-    val guiaNombre = servicio?.guia?.nombre ?: "Sin guía asignado"
-    val guiaId = servicio?.guia?.id?.toString() ?: "N/A"
+    val guiaReal = servicio?.guia
+    val guiaDemo = remember(servicioId, servicio?.codigo) { guiaDemoParaServicio(servicio?.codigo ?: servicioId) }
+    val guiaNombre = guiaReal?.nombre?.takeIf { it.isNotBlank() } ?: guiaDemo.first
+    val guiaId = guiaReal?.id?.toString() ?: "N/A"
+    val guiaCodigo = guiaReal?.codigo?.takeIf { it.isNotBlank() } ?: guiaDemo.second
     val vehiculoInfo = servicio?.vehiculo?.let { "${it.patente} · ${it.tipo}" }
         ?: (servicio?.descripcion ?: "---")
 
@@ -738,6 +757,39 @@ fun DetalleScreen(
                                     Text(stringResource(R.string.destino), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextoGris)
                                     Text(destinoMostrar, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextoOscuro)
                                     Text(destinoRefMostrar, fontSize = 12.sp, color = TextoGris)
+                                }
+                            }
+                        }
+
+                        if (servicio != null) {
+                            Spacer(modifier = Modifier.height(14.dp))
+                            HorizontalDivider(color = FondoPantalla, thickness = 1.dp)
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            Row(verticalAlignment = Alignment.Top) {
+                                Icon(
+                                    imageVector = Icons.Default.RecordVoiceOver,
+                                    contentDescription = null,
+                                    tint = AzulPrincipal,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = stringResource(R.string.guia_asignado),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextoGris
+                                    )
+                                    Text(
+                                        text = guiaNombre,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextoOscuro
+                                    )
+                                    guiaCodigo?.let { codigo ->
+                                        Text(codigo, fontSize = 12.sp, color = TextoGris)
+                                    }
                                 }
                             }
                         }
